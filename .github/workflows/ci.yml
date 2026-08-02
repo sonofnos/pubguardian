@@ -79,7 +79,7 @@ jobs:
           retention-days: 90
 
       - name: Strict CVE gate (fail on HIGH+)
-        run: pubguardian scan --min-severity high --skip-license --skip-constraints
+        run: pubguardian scan --min-severity high --skip-health --skip-license --skip-constraints
 
   publish-dry-run:
     name: Publish dry-run

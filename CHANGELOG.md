@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5 — 2026-08-02
+
+### Fixed
+
+- CVE gate examples (GitHub Actions / GitLab / README) now use `--skip-health`
+  so the gate fails only on HIGH+ CVEs, not abandoned-package health findings.
+
 ## 0.1.4 — 2026-08-02
 
 ### Fixed

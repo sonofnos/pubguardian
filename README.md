@@ -206,7 +206,7 @@ steps:
 
   # Hard gate — fails the build if any HIGH or CRITICAL CVE is found
   - name: CVE gate
-    run: pubguardian scan --min-severity high --skip-license --skip-constraints
+    run: pubguardian scan --min-severity high --skip-health --skip-license --skip-constraints
 ```
 
 ### GitLab CI

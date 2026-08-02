@@ -5,8 +5,8 @@ description: >-
   loose-constraint warnings, SARIF 2.1.0, and CycloneDX 1.6 SBOM output.
 version: 0.1.0
 
-repository: https://github.com/Chris-Nicholas/pubguardian
-issue_tracker: https://github.com/Chris-Nicholas/pubguardian/issues
+repository: https://github.com/sonofnos/pubguardian
+issue_tracker: https://github.com/sonofnos/pubguardian/issues
 
 topics:
   - security

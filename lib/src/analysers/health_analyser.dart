@@ -4,10 +4,15 @@ import '../models/package_health.dart';
 
 /// Flags packages that are abandoned, discontinued, or well behind latest.
 class HealthAnalyser {
+  /// Creates a [HealthAnalyser] with the given [abandonedThresholdDays].
   const HealthAnalyser({this.abandonedThresholdDays = 365});
 
+  /// Days without a release before a package is flagged as abandoned.
   final int abandonedThresholdDays;
 
+  /// Returns a list of [HealthFinding]s for unhealthy packages.
+  ///
+  /// Findings are sorted worst-first (HIGH → MEDIUM → LOW).
   List<HealthFinding> analyse(List<PackageHealth> packages) {
     final findings = <HealthFinding>[];
 
@@ -83,7 +88,9 @@ enum HealthFindingKind {
   majorVersionBehind,
 }
 
+/// A single health finding for a package.
 class HealthFinding {
+  /// Creates a [HealthFinding].
   const HealthFinding({
     required this.packageName,
     required this.version,
@@ -94,24 +101,35 @@ class HealthFinding {
     this.replacedBy,
   });
 
+  /// Package name.
   final String packageName;
+
+  /// Locked version.
   final String version;
+
+  /// What kind of health issue this is.
   final HealthFindingKind kind;
 
   /// `'HIGH'`, `'MEDIUM'`, or `'LOW'`
   final String severity;
+
+  /// Human-readable description of the issue.
   final String message;
+
+  /// Days since the package was last published.
   final int daysSinceLastPublish;
 
   /// Only set for discontinued findings when a successor package is named.
   final String? replacedBy;
 
+  /// Maps [severity] to a SARIF level (`error`/`warning`/`note`).
   String get sarifLevel => switch (severity) {
         'HIGH' => 'error',
         'MEDIUM' => 'warning',
         _ => 'note',
       };
 
+  /// Serialises this finding to a JSON map.
   Map<String, dynamic> toJson() => {
         'package': packageName,
         'version': version,

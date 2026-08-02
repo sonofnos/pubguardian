@@ -6,10 +6,15 @@ import '../models/package_health.dart';
 /// Checks every package's license against the chosen policy and returns
 /// violations sorted worst-first.
 class LicenseAnalyser {
+  /// Creates a [LicenseAnalyser] with the given [policy].
   const LicenseAnalyser({this.policy = LicensePolicy.commercial});
 
+  /// The license policy to enforce.
   final LicensePolicy policy;
 
+  /// Returns a list of [LicenseFinding]s for packages that violate [policy].
+  ///
+  /// Findings are sorted worst-first (networkCopyleft before strongCopyleft etc.).
   List<LicenseFinding> analyse(List<PackageHealth> packages) {
     final findings = <LicenseFinding>[];
 
@@ -74,7 +79,9 @@ enum LicensePolicy {
   permissiveOnly,
 }
 
+/// A single license-policy violation for a package.
 class LicenseFinding {
+  /// Creates a [LicenseFinding].
   const LicenseFinding({
     required this.packageName,
     required this.version,
@@ -83,18 +90,29 @@ class LicenseFinding {
     required this.issue,
   });
 
+  /// Package name.
   final String packageName;
+
+  /// Locked version.
   final String version;
+
+  /// The license that triggered the violation.
   final LicenseInfo license;
+
+  /// `true` when listed directly in pubspec.yaml.
   final bool isDirect;
+
+  /// Human-readable explanation of the violation.
   final String issue;
 
+  /// Maps [license] risk to a SARIF level (`error`/`warning`/`note`).
   String get sarifLevel => switch (license.risk) {
         LicenseRisk.networkCopyleft || LicenseRisk.strongCopyleft => 'error',
         LicenseRisk.weakCopyleft => 'warning',
         _ => 'note',
       };
 
+  /// Serialises this finding to a JSON map.
   Map<String, dynamic> toJson() => {
         'package': packageName,
         'version': version,

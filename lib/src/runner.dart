@@ -16,6 +16,7 @@ import 'pubdev/pubdev_client.dart';
 
 /// All the knobs for a single scan run.
 class ScanConfig {
+  /// Creates a [ScanConfig] with sensible defaults.
   const ScanConfig({
     this.lockfilePath = 'pubspec.lock',
     this.pubspecPath = 'pubspec.yaml',
@@ -28,32 +29,50 @@ class ScanConfig {
     this.skipConstraintCheck = false,
   });
 
+  /// Path to pubspec.lock.
   final String lockfilePath;
+
+  /// Path to pubspec.yaml.
   final String pubspecPath;
+
+  /// Minimum CVE severity to report.
   final Severity minSeverity;
 
   /// CVE / GHSA IDs to suppress from output and exit-code decisions.
   final Set<String> ignoredIds;
 
+  /// License compliance policy to enforce.
   final LicensePolicy licensePolicy;
+
+  /// Days without a release before flagging a package as abandoned.
   final int abandonedThresholdDays;
 
   /// Skip pub.dev + deps.dev calls — useful offline or when only CVEs matter.
   final bool skipHealthCheck;
+
+  /// Skip license compliance analysis.
   final bool skipLicenseCheck;
+
+  /// Skip version constraint analysis.
   final bool skipConstraintCheck;
 }
 
 /// What you get back from [Runner.run].
 class ScanResult {
+  /// Creates a [ScanResult].
   const ScanResult({
     required this.report,
     required this.licenseFindings,
     required this.healthFindings,
   });
 
+  /// The full scan report.
   final ScanReport report;
+
+  /// License policy violations found during the scan.
   final List<LicenseFinding> licenseFindings;
+
+  /// Health issues found during the scan.
   final List<HealthFinding> healthFindings;
 }
 
@@ -72,6 +91,9 @@ class Runner {
 
   final PubDevClient _pubDev;
 
+  /// Runs the full scan pipeline and returns a [ScanResult].
+  ///
+  /// [onStatus] is called with human-readable progress messages.
   Future<ScanResult> run(
     ScanConfig config, {
     void Function(String msg)? onStatus,
@@ -158,6 +180,7 @@ class Runner {
     );
   }
 
+  /// Closes the underlying HTTP client.
   void close() => _pubDev.close();
 
   // Pull name, version, and dependency constraints from pubspec.yaml.

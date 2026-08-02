@@ -23,10 +23,17 @@ const _maxConcurrent = 8; // fast but polite to both APIs
 ///
 /// Network failures fall back to a minimal stub rather than aborting the scan.
 class PubDevClient {
+  /// Creates a [PubDevClient].
+  ///
+  /// Pass a custom [client] to mock network calls in tests.
   PubDevClient({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
 
+  /// Fetches [PackageHealth] for each package in [packages].
+  ///
+  /// [constraintMap] maps package names to their raw constraint strings.
+  /// [onProgress] is called with `(done, total)` as packages complete.
   Future<List<PackageHealth>> fetchHealth(
     List<LockedPackage> packages, {
     Map<String, String?> constraintMap = const {},
@@ -162,5 +169,6 @@ class PubDevClient {
         isDirect: pkg.isDirect,
       );
 
+  /// Closes the underlying HTTP client.
   void close() => _client.close();
 }

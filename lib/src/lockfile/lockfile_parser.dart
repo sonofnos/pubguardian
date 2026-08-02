@@ -6,6 +6,7 @@ import 'package:yaml/yaml.dart';
 
 /// A single package entry from pubspec.lock.
 class LockedPackage {
+  /// Creates a [LockedPackage].
   const LockedPackage({
     required this.name,
     required this.version,
@@ -13,7 +14,10 @@ class LockedPackage {
     required this.isDirect,
   });
 
+  /// Package name, e.g. `http`.
   final String name;
+
+  /// Locked version string, e.g. `1.2.0`.
   final String version;
 
   /// `'hosted'`, `'git'`, `'path'`, or `'sdk'`
@@ -28,6 +32,7 @@ class LockedPackage {
 
 /// Result of parsing a pubspec.lock file.
 class ParsedLockfile {
+  /// Creates a [ParsedLockfile].
   const ParsedLockfile({
     required this.hostedPackages,
     required this.skippedPackages,

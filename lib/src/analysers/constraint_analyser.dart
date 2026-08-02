@@ -7,8 +7,12 @@ import '../models/package_health.dart';
 /// Only looks at direct dependencies — transitive deps don't have
 /// user-authored constraints to warn about.
 class ConstraintAnalyser {
+  /// Creates a [ConstraintAnalyser].
   const ConstraintAnalyser();
 
+  /// Returns a list of [ConstraintFinding]s for loose constraints.
+  ///
+  /// Findings are sorted worst-first (HIGH → MEDIUM → LOW).
   List<ConstraintFinding> analyse(List<PackageHealth> packages) {
     final findings = <ConstraintFinding>[];
 

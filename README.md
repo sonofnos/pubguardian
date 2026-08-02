@@ -166,7 +166,7 @@ pubguardian scan --license-policy strict
 
 ```yaml
 steps:
-  - uses: actions/checkout@v4
+  - uses: actions/checkout@v5
   - uses: dart-lang/setup-dart@v1
 
   - name: Install pubguardian
@@ -180,7 +180,7 @@ steps:
 
 ```yaml
 steps:
-  - uses: actions/checkout@v4
+  - uses: actions/checkout@v5
   - uses: dart-lang/setup-dart@v1
 
   - name: Install pubguardian
@@ -191,7 +191,7 @@ steps:
     run: pubguardian scan --format sarif --output results.sarif --exit-zero
 
   - name: Upload to GitHub Advanced Security
-    uses: github/codeql-action/upload-sarif@v3
+    uses: github/codeql-action/upload-sarif@v4
     with:
       sarif_file: results.sarif
 
@@ -199,7 +199,7 @@ steps:
   - name: Generate SBOM
     run: pubguardian scan --format cyclonedx --output sbom.cdx.json --exit-zero
 
-  - uses: actions/upload-artifact@v4
+  - uses: actions/upload-artifact@v5
     with:
       name: sbom
       path: sbom.cdx.json

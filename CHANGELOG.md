@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.6 — 2026-08-02
+
+### Changed
+
+- Bumped GitHub Actions to non-deprecated versions in CI and docs:
+  `actions/checkout@v5`, `codecov/codecov-action@v5`,
+  `actions/upload-artifact@v5`, `github/codeql-action/upload-sarif@v4`.
+
 ## 0.1.5 — 2026-08-02
 
 ### Fixed

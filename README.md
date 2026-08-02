@@ -34,10 +34,22 @@ pubguardian scan
 
 That's it. It reads your `pubspec.lock` and `pubspec.yaml` automatically.
 
-> Make sure `~/.pub-cache/bin` is in your `PATH`:
-> ```bash
-> export PATH="$PATH:$HOME/.pub-cache/bin"
-> ```
+> Make sure the global `bin` directory is in your `PATH`:
+
+**macOS / Linux (bash, zsh):**
+```bash
+export PATH="$PATH:$HOME/.pub-cache/bin"
+```
+
+**Windows (PowerShell):**
+```powershell
+$env:Path += ";$env:LOCALAPPDATA\Pub\Cache\bin"
+```
+
+**Windows (cmd):**
+```cmd
+setx PATH "%PATH%;%LOCALAPPDATA%\Pub\Cache\bin"
+```
 
 ---
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.4 — 2026-08-02
+
+### Fixed
+
+- Crash on every `scan` invocation: the `help` option wasn't registered on the
+  scan subcommand parser. `pubguardian scan` now works, and `scan --help` shows
+  the scan usage.
+- `--version` now reports the actual release version.
+
 ## 0.1.3 — 2026-08-02
 
 ### Fixed

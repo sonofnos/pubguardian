@@ -8,7 +8,7 @@ import 'package:pubguardian/pubguardian.dart';
 import 'package:pubguardian/src/formatters/color.dart' as color;
 import 'package:pubguardian/src/formatters/text_formatter.dart' as text;
 
-const _version = '0.1.0';
+const _version = '0.1.4';
 
 Future<void> main(List<String> args) async {
   final globalParser = ArgParser()
@@ -94,6 +94,11 @@ Future<void> main(List<String> args) async {
       'exit-zero',
       negatable: false,
       help: 'Always exit 0, even when findings are present.',
+    )
+    ..addFlag(
+      'help',
+      negatable: false,
+      help: 'Show help for the scan command.',
     );
 
   globalParser

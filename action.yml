@@ -1,0 +1,53 @@
+name: pubguardian
+description: >-
+  Scan Dart and Flutter dependencies for known CVEs, license-compliance issues,
+  and abandoned packages. Supports text, JSON, SARIF 2.1.0, and CycloneDX 1.6
+  output.
+author: sonofnos
+
+inputs:
+  args:
+    description: >-
+      Arguments passed to the pubguardian CLI. Omit `--exit-zero` to make the
+      step fail when findings above the severity threshold are present.
+    required: false
+    default: "scan --exit-zero"
+  working-directory:
+    description: >-
+      Directory (relative to the repository root) containing pubspec.yaml and
+      pubspec.lock.
+    required: false
+    default: "."
+  version:
+    description: >-
+      pubguardian version to install, e.g. "0.1.8". Defaults to the latest
+      published version.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: dart-lang/setup-dart@v1
+      with:
+        sdk: stable
+
+    - name: Install pubguardian
+      shell: bash
+      run: |
+        if [ -n "${{ inputs.version }}" ]; then
+          dart pub global activate pubguardian "${{ inputs.version }}"
+        else
+          dart pub global activate pubguardian
+        fi
+
+    - name: Run pubguardian
+      shell: bash
+      run: |
+        export PATH="$PATH:$HOME/.pub-cache/bin"
+        cd "${{ inputs.working-directory }}"
+        pubguardian ${{ inputs.args }}
+
+branding:
+  icon: shield
+  color: blue

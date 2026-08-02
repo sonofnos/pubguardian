@@ -1,0 +1,9 @@
+.dart_tool/
+.git/
+.github/
+build/
+coverage/
+*.sarif
+*.cdx.json
+pubguardian_report.*
+.DS_Store

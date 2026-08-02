@@ -1,0 +1,9 @@
+- id: pubguardian
+  name: pubguardian
+  description: >-
+    Scan Dart and Flutter dependencies for known CVEs, license-compliance
+    issues, and abandoned packages.
+  entry: pubguardian scan
+  language: system
+  pass_filenames: false
+  require_serial: true

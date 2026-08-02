@@ -233,6 +233,66 @@ security-scan:
       sast: gl-sast-report.sarif
 ```
 
+## GitHub Action
+
+Skip the manual install — scan every push with a 3-line workflow:
+
+```yaml
+steps:
+  - uses: sonofnos/pubguardian@v1
+    with:
+      args: scan --format sarif --output results.sarif --exit-zero
+```
+
+Make it a hard gate that fails the build on HIGH/CRITICAL CVEs:
+
+```yaml
+steps:
+  - uses: sonofnos/pubguardian@v1
+    with:
+      args: scan --min-severity high --skip-health
+```
+
+| Input               | Default            | Description |
+|---------------------|--------------------|-------------|
+| `args`              | `scan --exit-zero` | Arguments passed to the CLI. Omit `--exit-zero` to fail on findings. |
+| `working-directory` | `.`                | Directory containing `pubspec.yaml` / `pubspec.lock`. |
+| `version`           | latest             | Pin a specific version, e.g. `0.1.8`. |
+
+## pre-commit
+
+Block commits that introduce vulnerable dependencies (requires
+`dart pub global activate pubguardian` once):
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/sonofnos/pubguardian
+    rev: v0.1.8
+    hooks:
+      - id: pubguardian
+```
+
+## Docker
+
+```bash
+docker build -t pubguardian .
+docker run --rm -v "$PWD":/app -w /app pubguardian scan
+```
+
+## Makefile
+
+Common targets when developing the tool itself:
+
+```bash
+make install     # dart pub global activate --source path .
+make scan        # text scan
+make scan-sarif  # results.sarif
+make sbom        # sbom.cdx.json
+make build       # native binary to build/pubguardian
+make docker      # build the docker image
+```
+
 ---
 
 ## Using it as a library

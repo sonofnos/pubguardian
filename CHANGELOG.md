@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.8 — 2026-08-02
+
+### Added
+
+- Official GitHub Action (`action.yml`) — run scans from a 3-line workflow.
+- pre-commit hook (`.pre-commit-hooks.yaml`) to block commits with
+  vulnerable dependencies.
+- Makefile and Dockerfile for `make`-based workflows and containerised scans.
+- README sections documenting the GitHub Action, pre-commit, Docker, and
+  Makefile usage.
+
 ## 0.1.7 — 2026-08-02
 
 ### Changed

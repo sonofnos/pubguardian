@@ -8,10 +8,11 @@ on:
 
 jobs:
   test:
-    name: Test (Dart ${{ matrix.sdk }})
-    runs-on: ubuntu-latest
+    name: Test (${{ matrix.os }}, Dart ${{ matrix.sdk }})
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
         sdk: [stable, beta]
     steps:
       - uses: actions/checkout@v5
@@ -30,9 +31,7 @@ jobs:
         run: |
           dart test --coverage=coverage
           dart pub global activate coverage 1.9.0
-          dart pub global run coverage:format_coverage \
-            --lcov --in=coverage --out=coverage/lcov.info \
-            --report-on=lib
+          dart pub global run coverage:format_coverage --lcov --in=coverage --out=coverage/lcov.info --report-on=lib
 
       - uses: codecov/codecov-action@v5
         if: matrix.sdk == 'stable'

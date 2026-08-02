@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 — 2026-08-02
+
+### Fixed
+
+- Corrected package repository URL to `sonofnos/pubguardian`.
+- Completed public API documentation for all public members.
+- Fixed missing trailing comma in CycloneDX formatter.
+
 ## 0.1.0 — 2026-08-02
 
 Initial release.

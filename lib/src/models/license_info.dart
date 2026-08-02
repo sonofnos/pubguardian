@@ -2,10 +2,19 @@ library;
 
 /// Risk tiers for SPDX license identifiers.
 enum LicenseRisk {
-  permissive, // MIT, Apache-2.0, BSD-*, ISC — no copyleft obligations
-  weakCopyleft, // LGPL, MPL-2.0, EUPL-1.2 — file-level copyleft only
-  strongCopyleft, // GPL-2.0/3.0 — derivatives must be GPL
-  networkCopyleft, // AGPL-3.0, SSPL-1.0 — network use also triggers copyleft
+  /// MIT, Apache-2.0, BSD-*, ISC — no copyleft obligations.
+  permissive,
+
+  /// LGPL, MPL-2.0, EUPL-1.2 — file-level copyleft only.
+  weakCopyleft,
+
+  /// GPL-2.0/3.0 — derivatives must be GPL.
+  strongCopyleft,
+
+  /// AGPL-3.0, SSPL-1.0 — network use also triggers copyleft.
+  networkCopyleft,
+
+  /// License couldn't be resolved.
   unknown,
 }
 
@@ -14,22 +23,33 @@ enum LicenseRisk {
 /// Use [LicenseInfo.fromString] to normalise free-text license strings
 /// into canonical SPDX IDs with risk tiers.
 class LicenseInfo {
+  /// Creates a [LicenseInfo] with the given [spdxId], [risk], and [source].
   const LicenseInfo({
     required this.spdxId,
     required this.risk,
     required this.source,
   });
 
+  /// Canonical SPDX identifier, e.g. `MIT`, `Apache-2.0`, `GPL-3.0-only`.
   final String spdxId;
+
+  /// Risk tier derived from [spdxId].
   final LicenseRisk risk;
+
+  /// Where this license info was obtained.
   final LicenseSource source;
 
   /// Strong or network copyleft — conflicts with most closed-source products.
   bool get isProblematic =>
       risk == LicenseRisk.strongCopyleft || risk == LicenseRisk.networkCopyleft;
 
+  /// `true` when the license could not be resolved.
   bool get isUnknown => risk == LicenseRisk.unknown;
 
+  /// Normalises a free-text license string into a canonical [LicenseInfo].
+  ///
+  /// Handles deprecated short-forms (e.g. `GPL-2.0` → `GPL-2.0-only`)
+  /// and common free-text variants found in pubspec.yaml.
   factory LicenseInfo.fromString(
     String raw, {
     LicenseSource source = LicenseSource.pubspec,
@@ -38,12 +58,14 @@ class LicenseInfo {
     return LicenseInfo(spdxId: id, risk: _classify(id), source: source);
   }
 
+  /// Returns an unknown-licence placeholder.
   factory LicenseInfo.unknown() => const LicenseInfo(
         spdxId: 'UNKNOWN',
         risk: LicenseRisk.unknown,
         source: LicenseSource.unresolved,
       );
 
+  /// Serialises this license info to a JSON map.
   Map<String, dynamic> toJson() => {
         'spdxId': spdxId,
         'risk': risk.name,

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.9 — 2026-08-02
+
+### Changed
+
+- Retargeted pub.dev topics to improve search discovery: `security`, `cve`,
+  `sbom`, `supply-chain`, `cli`.
+
 ## 0.1.8 — 2026-08-02
 
 ### Added

@@ -8,7 +8,7 @@ import 'package:pubguardian/pubguardian.dart';
 import 'package:pubguardian/src/formatters/color.dart' as color;
 import 'package:pubguardian/src/formatters/text_formatter.dart' as text;
 
-const _version = '0.1.8';
+const _version = '0.1.9';
 
 Future<void> main(List<String> args) async {
   final globalParser = ArgParser()

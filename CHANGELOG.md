@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 — 2026-08-02
+
+### Fixed
+
+- Restored canonical Apache-2.0 license text so pub.dev recognizes it.
+- Shortened pubspec description to satisfy the 180-character limit.
+
 ## 0.1.1 — 2026-08-02
 
 ### Fixed

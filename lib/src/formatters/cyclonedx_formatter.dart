@@ -46,7 +46,10 @@ class CycloneDxFormatter {
             'name': 'pubguardian',
             'version': toolVersion,
             'externalReferences': [
-              {'type': 'website', 'url': 'https://pub.dev/packages/pubguardian'},
+              {
+                'type': 'website',
+                'url': 'https://pub.dev/packages/pubguardian'
+              },
             ],
           },
         ],

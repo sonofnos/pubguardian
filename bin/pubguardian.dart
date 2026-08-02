@@ -290,7 +290,8 @@ void _topHelp(ArgParser parser) {
   stdout.writeln('Examples:');
   stdout.writeln('  pubguardian scan');
   stdout.writeln('  pubguardian scan --format sarif --output results.sarif');
-  stdout.writeln('  pubguardian scan --format cyclonedx --output sbom.cdx.json');
+  stdout
+      .writeln('  pubguardian scan --format cyclonedx --output sbom.cdx.json');
   stdout.writeln('  pubguardian scan --min-severity high');
   stdout.writeln('  pubguardian scan --skip-health   # CVE-only, no network');
 }

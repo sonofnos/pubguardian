@@ -1,9 +1,9 @@
-# pub_guard
+# pubguardian
 
-[![pub version](https://img.shields.io/pub/v/pub_guard)](https://pub.dev/packages/pub_guard)
+[![pub version](https://img.shields.io/pub/v/pubguardian)](https://pub.dev/packages/pubguardian)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-**pub_guard** scans your Dart and Flutter project's dependencies for security
+**pubguardian** scans your Dart and Flutter project's dependencies for security
 vulnerabilities, bad licenses, abandoned packages, and risky version constraints
 — all from a single command.
 
@@ -28,8 +28,8 @@ Run it locally before a release, or drop it into CI to block on findings.
 Install globally and run it from your project root:
 
 ```bash
-dart pub global activate pub_guard
-pub_guard scan
+dart pub global activate pubguardian
+pubguardian scan
 ```
 
 That's it. It reads your `pubspec.lock` and `pubspec.yaml` automatically.
@@ -44,7 +44,7 @@ That's it. It reads your `pubspec.lock` and `pubspec.yaml` automatically.
 ## What the output looks like
 
 ```
-pub_guard  —  my_app 1.0.0
+pubguardian  —  my_app 1.0.0
 ────────────────────────────────────────────────────────────────
 
 CVE / Advisory Findings
@@ -96,28 +96,28 @@ Exit code is `1` when any CVE finding, license error, HIGH health issue, or HIGH
 
 ```bash
 # Scan and show everything
-pub_guard scan
+pubguardian scan
 
 # Only care about HIGH and CRITICAL CVEs (good for blocking CI)
-pub_guard scan --min-severity high
+pubguardian scan --min-severity high
 
 # Skip the pub.dev network calls — faster, works offline
-pub_guard scan --skip-health
+pubguardian scan --skip-health
 
 # Strict mode: flag LGPL and MPL-2.0 as well
-pub_guard scan --license-policy strict
+pubguardian scan --license-policy strict
 
 # Suppress a known false-positive
-pub_guard scan --ignore GHSA-xxxx-yyyy-zzzz
+pubguardian scan --ignore GHSA-xxxx-yyyy-zzzz
 
 # Output SARIF for GitHub Advanced Security
-pub_guard scan --format sarif --output results.sarif
+pubguardian scan --format sarif --output results.sarif
 
 # Generate a CycloneDX SBOM
-pub_guard scan --format cyclonedx --output sbom.cdx.json
+pubguardian scan --format cyclonedx --output sbom.cdx.json
 
 # Output structured JSON for scripting
-pub_guard scan --format json
+pubguardian scan --format json
 ```
 
 ---
@@ -125,7 +125,7 @@ pub_guard scan --format json
 ## All options
 
 ```
-pub_guard scan [options]
+pubguardian scan [options]
 
 -l, --lockfile          pubspec.lock path          (default: pubspec.lock)
 -p, --pubspec           pubspec.yaml path           (default: pubspec.yaml)
@@ -155,7 +155,7 @@ You pick how strict the license check should be:
 
 ```bash
 # Use strict mode if you're shipping a closed-source product
-pub_guard scan --license-policy strict
+pubguardian scan --license-policy strict
 ```
 
 ---
@@ -169,11 +169,11 @@ steps:
   - uses: actions/checkout@v4
   - uses: dart-lang/setup-dart@v1
 
-  - name: Install pub_guard
-    run: dart pub global activate pub_guard
+  - name: Install pubguardian
+    run: dart pub global activate pubguardian
 
   - name: Block on HIGH/CRITICAL CVEs
-    run: pub_guard scan --min-severity high
+    run: pubguardian scan --min-severity high
 ```
 
 ### GitHub Actions — full setup with SARIF + SBOM
@@ -183,12 +183,12 @@ steps:
   - uses: actions/checkout@v4
   - uses: dart-lang/setup-dart@v1
 
-  - name: Install pub_guard
-    run: dart pub global activate pub_guard
+  - name: Install pubguardian
+    run: dart pub global activate pubguardian
 
   # Scan and upload findings to GitHub's Security tab
   - name: Scan (SARIF)
-    run: pub_guard scan --format sarif --output results.sarif --exit-zero
+    run: pubguardian scan --format sarif --output results.sarif --exit-zero
 
   - name: Upload to GitHub Advanced Security
     uses: github/codeql-action/upload-sarif@v3
@@ -197,7 +197,7 @@ steps:
 
   # Generate a software bill of materials and keep it as an artifact
   - name: Generate SBOM
-    run: pub_guard scan --format cyclonedx --output sbom.cdx.json --exit-zero
+    run: pubguardian scan --format cyclonedx --output sbom.cdx.json --exit-zero
 
   - uses: actions/upload-artifact@v4
     with:
@@ -206,7 +206,7 @@ steps:
 
   # Hard gate — fails the build if any HIGH or CRITICAL CVE is found
   - name: CVE gate
-    run: pub_guard scan --min-severity high --skip-license --skip-constraints
+    run: pubguardian scan --min-severity high --skip-license --skip-constraints
 ```
 
 ### GitLab CI
@@ -214,8 +214,8 @@ steps:
 ```yaml
 security-scan:
   script:
-    - dart pub global activate pub_guard
-    - pub_guard scan --format sarif --output gl-sast-report.sarif --exit-zero
+    - dart pub global activate pubguardian
+    - pubguardian scan --format sarif --output gl-sast-report.sarif --exit-zero
   artifacts:
     reports:
       sast: gl-sast-report.sarif
@@ -225,11 +225,11 @@ security-scan:
 
 ## Using it as a library
 
-pub_guard exposes its full pipeline if you want to integrate scanning
+pubguardian exposes its full pipeline if you want to integrate scanning
 into your own tooling:
 
 ```dart
-import 'package:pub_guard/pub_guard.dart';
+import 'package:pubguardian/pubguardian.dart';
 
 void main() async {
   final runner = Runner();

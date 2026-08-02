@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:pub_guard/src/formatters/cyclonedx_formatter.dart';
-import 'package:pub_guard/src/models/license_info.dart';
-import 'package:pub_guard/src/models/package_health.dart';
-import 'package:pub_guard/src/models/scan_report.dart';
-import 'package:pub_guard/src/models/severity.dart';
-import 'package:pub_guard/src/models/vulnerability.dart';
+import 'package:pubguardian/src/formatters/cyclonedx_formatter.dart';
+import 'package:pubguardian/src/models/license_info.dart';
+import 'package:pubguardian/src/models/package_health.dart';
+import 'package:pubguardian/src/models/scan_report.dart';
+import 'package:pubguardian/src/models/severity.dart';
+import 'package:pubguardian/src/models/vulnerability.dart';
 import 'package:test/test.dart';
 
 PackageVulnerabilities _pkg(
@@ -86,7 +86,7 @@ void main() {
       final bom = decode(fmt.format(_report(), toolVersion: '0.2.0'));
       final metadata = bom['metadata'] as Map<String, dynamic>;
       final tools = (metadata['tools'] as List).first as Map<String, dynamic>;
-      expect(tools['name'], 'pub_guard');
+      expect(tools['name'], 'pubguardian');
       expect(tools['version'], '0.2.0');
       final comp = metadata['component'] as Map<String, dynamic>;
       expect(comp['name'], 'my_app');

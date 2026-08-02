@@ -43,7 +43,7 @@ int printText(
 void _header(ScanReport report) {
   stdout.writeln();
   stdout.writeln(
-    '${c.bold('pub_guard')}  ${c.dim('—')}  '
+    '${c.bold('pubguardian')}  ${c.dim('—')}  '
     '${report.projectName} ${report.projectVersion}  '
     '${c.dim(report.scannedAt.toUtc().toIso8601String())}',
   );

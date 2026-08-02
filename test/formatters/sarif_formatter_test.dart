@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import 'package:pub_guard/src/analysers/health_analyser.dart';
-import 'package:pub_guard/src/analysers/license_analyser.dart';
-import 'package:pub_guard/src/formatters/sarif_formatter.dart';
-import 'package:pub_guard/src/models/license_info.dart';
-import 'package:pub_guard/src/models/package_health.dart';
-import 'package:pub_guard/src/models/scan_report.dart';
-import 'package:pub_guard/src/models/severity.dart';
-import 'package:pub_guard/src/models/vulnerability.dart';
+import 'package:pubguardian/src/analysers/health_analyser.dart';
+import 'package:pubguardian/src/analysers/license_analyser.dart';
+import 'package:pubguardian/src/formatters/sarif_formatter.dart';
+import 'package:pubguardian/src/models/license_info.dart';
+import 'package:pubguardian/src/models/package_health.dart';
+import 'package:pubguardian/src/models/scan_report.dart';
+import 'package:pubguardian/src/models/severity.dart';
+import 'package:pubguardian/src/models/vulnerability.dart';
 import 'package:test/test.dart';
 
 PackageVulnerabilities _vulnPkg(
@@ -96,7 +96,7 @@ void main() {
       );
       final driver = (run['tool'] as Map<String, dynamic>)['driver']
           as Map<String, dynamic>;
-      expect(driver['name'], 'pub_guard');
+      expect(driver['name'], 'pubguardian');
       expect(driver['version'], '1.2.3');
     });
 

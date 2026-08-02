@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:args/args.dart';
 import 'package:http/http.dart' as http;
 
-import 'package:pub_guard/pub_guard.dart';
-import 'package:pub_guard/src/formatters/color.dart' as color;
-import 'package:pub_guard/src/formatters/text_formatter.dart' as text;
+import 'package:pubguardian/pubguardian.dart';
+import 'package:pubguardian/src/formatters/color.dart' as color;
+import 'package:pubguardian/src/formatters/text_formatter.dart' as text;
 
 const _version = '0.1.0';
 
@@ -110,7 +110,7 @@ Future<void> main(List<String> args) async {
   }
 
   if (global['version'] as bool) {
-    stdout.writeln('pub_guard $_version');
+    stdout.writeln('pubguardian $_version');
     exit(0);
   }
 
@@ -278,7 +278,7 @@ void _write(String content, String? path) {
 
 void _topHelp(ArgParser parser) {
   stdout.writeln(
-    'pub_guard $_version — Supply-chain security for Dart & Flutter',
+    'pubguardian $_version — Supply-chain security for Dart & Flutter',
   );
   stdout.writeln();
   stdout.writeln('Commands:');
@@ -288,17 +288,17 @@ void _topHelp(ArgParser parser) {
   stdout.writeln(parser.usage);
   stdout.writeln();
   stdout.writeln('Examples:');
-  stdout.writeln('  pub_guard scan');
-  stdout.writeln('  pub_guard scan --format sarif --output results.sarif');
-  stdout.writeln('  pub_guard scan --format cyclonedx --output sbom.cdx.json');
-  stdout.writeln('  pub_guard scan --min-severity high');
-  stdout.writeln('  pub_guard scan --skip-health   # CVE-only, no network');
+  stdout.writeln('  pubguardian scan');
+  stdout.writeln('  pubguardian scan --format sarif --output results.sarif');
+  stdout.writeln('  pubguardian scan --format cyclonedx --output sbom.cdx.json');
+  stdout.writeln('  pubguardian scan --min-severity high');
+  stdout.writeln('  pubguardian scan --skip-health   # CVE-only, no network');
 }
 
 void _scanHelp(ArgParser parser) {
-  stdout.writeln('pub_guard $_version scan');
+  stdout.writeln('pubguardian $_version scan');
   stdout.writeln();
-  stdout.writeln('Usage: pub_guard scan [options]');
+  stdout.writeln('Usage: pubguardian scan [options]');
   stdout.writeln();
   stdout.writeln(parser.usage);
 }

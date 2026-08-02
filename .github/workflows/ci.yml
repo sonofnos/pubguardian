@@ -55,22 +55,22 @@ jobs:
 
       - run: dart pub get
 
-      - name: Install pub_guard
+      - name: Install pubguardian
         run: dart pub global activate --source path .
 
       - name: SARIF scan
         run: |
-          pub_guard scan --format sarif --output results.sarif --exit-zero
+          pubguardian scan --format sarif --output results.sarif --exit-zero
 
       - name: Upload to GitHub Advanced Security
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: results.sarif
-          category: pub_guard
+          category: pubguardian
 
       - name: CycloneDX SBOM
         run: |
-          pub_guard scan --format cyclonedx --output sbom.cdx.json --exit-zero
+          pubguardian scan --format cyclonedx --output sbom.cdx.json --exit-zero
 
       - uses: actions/upload-artifact@v4
         with:
@@ -79,7 +79,7 @@ jobs:
           retention-days: 90
 
       - name: Strict CVE gate (fail on HIGH+)
-        run: pub_guard scan --min-severity high --skip-license --skip-constraints
+        run: pubguardian scan --min-severity high --skip-license --skip-constraints
 
   publish-dry-run:
     name: Publish dry-run

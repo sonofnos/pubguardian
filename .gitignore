@@ -17,7 +17,7 @@ Thumbs.db
 coverage/
 *.lcov
 
-# pub_guard outputs
+# pubguardian outputs
 *.sarif
 *.cdx.json
-pub_guard_report.*
+pubguardian_report.*

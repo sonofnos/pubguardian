@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:pub_guard/src/formatters/json_formatter.dart';
-import 'package:pub_guard/src/models/package_health.dart';
-import 'package:pub_guard/src/models/scan_report.dart';
-import 'package:pub_guard/src/models/severity.dart';
-import 'package:pub_guard/src/models/vulnerability.dart';
+import 'package:pubguardian/src/formatters/json_formatter.dart';
+import 'package:pubguardian/src/models/package_health.dart';
+import 'package:pubguardian/src/models/scan_report.dart';
+import 'package:pubguardian/src/models/severity.dart';
+import 'package:pubguardian/src/models/vulnerability.dart';
 import 'package:test/test.dart';
 
 ScanReport _emptyReport() => ScanReport(
@@ -75,7 +75,7 @@ void main() {
           healthFindings: const [],
         ),
       ) as Map<String, dynamic>;
-      expect(map['tool'], 'pub_guard');
+      expect(map['tool'], 'pubguardian');
       expect(map.containsKey('scannedAt'), isTrue);
       expect(map.containsKey('project'), isTrue);
       expect(map.containsKey('summary'), isTrue);

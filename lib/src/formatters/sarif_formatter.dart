@@ -35,17 +35,17 @@ class SarifFormatter {
         {
           'tool': {
             'driver': {
-              'name': 'pub_guard',
+              'name': 'pubguardian',
               'version': toolVersion,
               'semanticVersion': toolVersion,
-              'informationUri': 'https://pub.dev/packages/pub_guard',
+              'informationUri': 'https://pub.dev/packages/pubguardian',
               'rules': rules.values.toList(),
             },
           },
           'automationDetails': {
             'id': 'pub-guard-scan/',
             'description': {
-              'text': 'pub_guard supply-chain scan for ${report.projectName}',
+              'text': 'pubguardian supply-chain scan for ${report.projectName}',
             },
           },
           'originalUriBaseIds': {

@@ -3,7 +3,7 @@ library;
 import 'package_health.dart';
 import 'vulnerability.dart';
 
-/// The complete output of a single pub_guard scan run.
+/// The complete output of a single pubguardian scan run.
 class ScanReport {
   /// Creates a [ScanReport].
   const ScanReport({

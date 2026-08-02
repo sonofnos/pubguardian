@@ -15,7 +15,7 @@ String formatJson(
   required List<HealthFinding> healthFindings,
 }) {
   final out = {
-    'tool': 'pub_guard',
+    'tool': 'pubguardian',
     'scannedAt': report.scannedAt.toIso8601String(),
     'project': {
       'name': report.projectName,

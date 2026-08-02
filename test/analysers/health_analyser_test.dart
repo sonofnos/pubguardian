@@ -1,6 +1,6 @@
-import 'package:pub_guard/src/analysers/health_analyser.dart';
-import 'package:pub_guard/src/models/license_info.dart';
-import 'package:pub_guard/src/models/package_health.dart';
+import 'package:pubguardian/src/analysers/health_analyser.dart';
+import 'package:pubguardian/src/models/license_info.dart';
+import 'package:pubguardian/src/models/package_health.dart';
 import 'package:test/test.dart';
 
 PackageHealth _pkg(

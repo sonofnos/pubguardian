@@ -1,4 +1,4 @@
-import 'package:pub_guard/src/models/license_info.dart';
+import 'package:pubguardian/src/models/license_info.dart';
 import 'package:test/test.dart';
 
 void main() {

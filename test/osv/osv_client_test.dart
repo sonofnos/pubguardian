@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:pub_guard/src/lockfile/lockfile_parser.dart';
-import 'package:pub_guard/src/models/severity.dart';
-import 'package:pub_guard/src/osv/osv_client.dart';
+import 'package:pubguardian/src/lockfile/lockfile_parser.dart';
+import 'package:pubguardian/src/models/severity.dart';
+import 'package:pubguardian/src/osv/osv_client.dart';
 import 'package:test/test.dart';
 
 // Minimal OSV batch response fixture with one vulnerability.

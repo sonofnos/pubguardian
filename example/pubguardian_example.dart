@@ -1,7 +1,7 @@
-/// Example: using pub_guard as a library to scan a project's dependencies.
+/// Example: using pubguardian as a library to scan a project's dependencies.
 library;
 
-import 'package:pub_guard/pub_guard.dart';
+import 'package:pubguardian/pubguardian.dart';
 
 void main() async {
   final runner = Runner();

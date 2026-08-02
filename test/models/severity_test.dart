@@ -1,4 +1,4 @@
-import 'package:pub_guard/src/models/severity.dart';
+import 'package:pubguardian/src/models/severity.dart';
 import 'package:test/test.dart';
 
 void main() {

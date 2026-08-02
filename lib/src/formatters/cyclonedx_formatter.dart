@@ -43,10 +43,10 @@ class CycloneDxFormatter {
         'tools': [
           {
             'type': 'application',
-            'name': 'pub_guard',
+            'name': 'pubguardian',
             'version': toolVersion,
             'externalReferences': [
-              {'type': 'website', 'url': 'https://pub.dev/packages/pub_guard'},
+              {'type': 'website', 'url': 'https://pub.dev/packages/pubguardian'},
             ],
           },
         ],
@@ -58,11 +58,11 @@ class CycloneDxFormatter {
         },
         'properties': [
           {
-            'name': 'pub_guard:scannedPackages',
+            'name': 'pubguardian:scannedPackages',
             'value': '${report.totalPackages}',
           },
           {
-            'name': 'pub_guard:vulnerablePackages',
+            'name': 'pubguardian:vulnerablePackages',
             'value': '${report.vulnerablePackages.length}',
           },
         ],
@@ -110,17 +110,17 @@ class CycloneDxFormatter {
       if (health != null) {
         component['properties'] = [
           {
-            'name': 'pub_guard:latestVersion',
+            'name': 'pubguardian:latestVersion',
             'value': health.latestVersion,
           },
           {
-            'name': 'pub_guard:daysSinceLastPublish',
+            'name': 'pubguardian:daysSinceLastPublish',
             'value': '${health.daysSinceLastPublish}',
           },
           if (health.isDiscontinued)
-            {'name': 'pub_guard:isDiscontinued', 'value': 'true'},
+            {'name': 'pubguardian:isDiscontinued', 'value': 'true'},
           if (health.replacedBy != null)
-            {'name': 'pub_guard:replacedBy', 'value': health.replacedBy!},
+            {'name': 'pubguardian:replacedBy', 'value': health.replacedBy!},
         ];
       }
 

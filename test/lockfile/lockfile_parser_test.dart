@@ -1,13 +1,13 @@
 import 'dart:io';
 
-import 'package:pub_guard/src/lockfile/lockfile_parser.dart';
+import 'package:pubguardian/src/lockfile/lockfile_parser.dart';
 import 'package:test/test.dart';
 
 void main() {
   late Directory tmpDir;
 
   setUp(() {
-    tmpDir = Directory.systemTemp.createTempSync('pub_guard_test_');
+    tmpDir = Directory.systemTemp.createTempSync('pubguardian_test_');
   });
 
   tearDown(() {

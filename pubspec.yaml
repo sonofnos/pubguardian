@@ -1,12 +1,12 @@
-name: pub_guard
+name: pubguardian
 description: >-
   Supply-chain security scanner for Dart and Flutter projects.
   CVE scanning, license compliance, abandoned-package detection,
   loose-constraint warnings, SARIF 2.1.0, and CycloneDX 1.6 SBOM output.
 version: 0.1.0
 
-repository: https://github.com/Chris-Nicholas/pub_guard
-issue_tracker: https://github.com/Chris-Nicholas/pub_guard/issues
+repository: https://github.com/Chris-Nicholas/pubguardian
+issue_tracker: https://github.com/Chris-Nicholas/pubguardian/issues
 
 topics:
   - security
@@ -29,4 +29,4 @@ dev_dependencies:
   test: ^1.31.1
 
 executables:
-  pub_guard: pub_guard
+  pubguardian: pubguardian

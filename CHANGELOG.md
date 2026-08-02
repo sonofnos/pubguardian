@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3 — 2026-08-02
+
+### Fixed
+
+- Replaced outdated Apache-2.0 license text with the exact canonical text so
+  pub.dev's license detection recognizes it.
+
 ## 0.1.2 — 2026-08-02
 
 ### Fixed

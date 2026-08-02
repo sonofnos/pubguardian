@@ -2,7 +2,7 @@ name: pubguardian
 description: >-
   Supply-chain security scanner for Dart and Flutter — CVE, license, and
   abandoned-package checks with SARIF and CycloneDX output.
-version: 0.1.6
+version: 0.1.7
 
 repository: https://github.com/sonofnos/pubguardian
 issue_tracker: https://github.com/sonofnos/pubguardian/issues

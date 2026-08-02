@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.7 — 2026-08-02
+
+### Changed
+
+- README now documents cross-platform global `bin` PATH setup for macOS/Linux
+  (bash/zsh), Windows PowerShell, and Windows cmd.
+
 ## 0.1.6 — 2026-08-02
 
 ### Changed

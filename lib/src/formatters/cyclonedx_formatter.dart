@@ -48,7 +48,7 @@ class CycloneDxFormatter {
             'externalReferences': [
               {
                 'type': 'website',
-                'url': 'https://pub.dev/packages/pubguardian'
+                'url': 'https://pub.dev/packages/pubguardian',
               },
             ],
           },

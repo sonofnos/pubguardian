@@ -1,0 +1,26 @@
+include: package:lints/recommended.yaml
+
+analyzer:
+  errors:
+    dead_code: error
+    unused_import: error
+    unnecessary_null_comparison: error
+  exclude:
+    - "**/*.g.dart"
+
+linter:
+  rules:
+    - prefer_single_quotes
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - prefer_final_locals
+    - avoid_dynamic_calls
+    - avoid_catches_without_on_clauses
+    - cancel_subscriptions
+    - close_sinks
+    - use_super_parameters
+    - prefer_relative_imports
+    - directives_ordering
+    - public_member_api_docs
+    - sort_pub_dependencies
+    - require_trailing_commas

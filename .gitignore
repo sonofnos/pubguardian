@@ -1,0 +1,23 @@
+# Dart
+.dart_tool/
+.packages
+build/
+pubspec.lock
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Test artifacts
+coverage/
+*.lcov
+
+# pub_guard outputs
+*.sarif
+*.cdx.json
+pub_guard_report.*

@@ -1,0 +1,20 @@
+# Changelog
+
+## 0.1.0 — 2026-08-02
+
+Initial release.
+
+### Added
+
+- CVE scanning via OSV.dev batch API — batches of 100, exponential-backoff retries,
+  full CVSS severity classification (CRITICAL / HIGH / MEDIUM / LOW / UNKNOWN).
+- License compliance — SPDX identifiers from deps.dev API, three policies:
+  `commercial` (default), `strict`, `permissiveOnly`.
+- Abandoned and discontinued package detection with configurable threshold.
+- Loose version-constraint warnings — `any`, `*`, open-ended ranges, pre-1.0 carets.
+- Four output formats: `text` (coloured terminal), `json`, `sarif` (SARIF 2.1.0),
+  `cyclonedx` (CycloneDX 1.6 SBOM). All formats support `--output <file>`.
+- `--min-severity`, `--ignore`, `--skip-health`, `--skip-license`,
+  `--skip-constraints`, `--exit-zero` CLI flags.
+- GitHub Actions CI — stable + beta matrix, SARIF upload to GHAS,
+  CycloneDX SBOM artifact, and a strict CVE-gate step.

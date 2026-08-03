@@ -7,6 +7,14 @@
 - Retargeted pub.dev topics to improve search discovery: `security`, `cve`,
   `sbom`, `supply-chain`, `cli`.
 
+### Added
+
+- Agent skill (`skills/pubguardian/SKILL.md`) so AI coding assistants
+  (Claude Code, Codex, Cursor, Antigravity) can run scans via the `skills` CLI.
+- Release automation: version tags now build native binaries for
+  Linux/macOS/Windows and publish GitHub releases.
+- `v1` GitHub tag for the GitHub Action (`sonofnos/pubguardian@v1`).
+
 ## 0.1.8 — 2026-08-02
 
 ### Added

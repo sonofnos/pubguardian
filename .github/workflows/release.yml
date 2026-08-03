@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  check-version:
+    name: Verify tag matches pubspec
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compare tag to pubspec version
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PUBSPEC_VERSION="$(sed -n 's/^version: //p' pubspec.yaml)"
+          if [ "$TAG_VERSION" != "$PUBSPEC_VERSION" ]; then
+            echo "Tag v$TAG_VERSION does not match pubspec version $PUBSPEC_VERSION" >&2
+            exit 1
+          fi
+
+  build:
+    name: Build (${{ matrix.os }})
+    needs: check-version
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - run: dart pub get
+      - name: Compile native binary
+        shell: bash
+        run: |
+          mkdir -p build
+          EXT="$([[ '${{ matrix.os }}' == 'windows-latest' ]] && echo '.exe' || echo '')"
+          dart compile exe bin/pubguardian.dart -o "build/pubguardian-${{ matrix.os }}$EXT"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: pubguardian-${{ matrix.os }}
+          path: build/pubguardian-*
+          if-no-files-found: error
+
+  release:
+    name: Create GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download binaries
+        uses: actions/download-artifact@v5
+        with:
+          path: artifacts
+      - name: Extract changelog for this version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v v="## $VERSION" '
+            index($0, v) == 1 { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > release-body.md
+          if [ ! -s release-body.md ]; then
+            printf 'Release $VERSION\n' > release-body.md
+          fi
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: release-body.md
+          files: |
+            artifacts/**/pubguardian-*

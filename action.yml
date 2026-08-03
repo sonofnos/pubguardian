@@ -1,8 +1,5 @@
 name: pubguardian
-description: >-
-  Scan Dart and Flutter dependencies for known CVEs, license-compliance issues,
-  and abandoned packages. Supports text, JSON, SARIF 2.1.0, and CycloneDX 1.6
-  output.
+description: Scan Dart and Flutter dependencies for CVEs, license-compliance issues, and abandoned packages.
 author: sonofnos
 
 inputs:

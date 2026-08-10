@@ -1,5 +1,5 @@
-library;
-
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:yaml/yaml.dart';
@@ -11,6 +11,7 @@ import 'lockfile/lockfile_parser.dart';
 import 'models/package_health.dart';
 import 'models/scan_report.dart';
 import 'models/severity.dart';
+import 'models/vulnerability.dart';
 import 'osv/osv_client.dart';
 import 'pubdev/pubdev_client.dart';
 
@@ -22,6 +23,7 @@ class ScanConfig {
     this.pubspecPath = 'pubspec.yaml',
     this.minSeverity = Severity.unknown,
     this.ignoredIds = const {},
+    this.ignoredPackages = const {},
     this.licensePolicy = LicensePolicy.commercial,
     this.abandonedThresholdDays = 365,
     this.skipHealthCheck = false,
@@ -40,6 +42,10 @@ class ScanConfig {
 
   /// CVE / GHSA IDs to suppress from output and exit-code decisions.
   final Set<String> ignoredIds;
+
+  /// Package names to suppress all findings for (CVEs, health, license,
+  /// constraints). The SBOM still lists them — this only silences alerts.
+  final Set<String> ignoredPackages;
 
   /// License compliance policy to enforce.
   final LicensePolicy licensePolicy;
@@ -85,11 +91,18 @@ class ScanResult {
 ///   4. Run license, health, and constraint analysers.
 ///   5. Bundle into a [ScanReport].
 class Runner {
-  /// Inject a custom [PubDevClient] to mock network calls in tests.
-  Runner({PubDevClient? pubDevClient})
-      : _pubDev = pubDevClient ?? PubDevClient();
+  /// Inject a custom [PubDevClient] or OSV query function to mock network
+  /// calls in tests.
+  Runner({
+    PubDevClient? pubDevClient,
+    Future<List<PackageVulnerabilities>> Function(List<LockedPackage>)?
+        osvQuery,
+  })  : _pubDev = pubDevClient ?? PubDevClient(),
+        _osvQuery = osvQuery ?? queryOsv;
 
   final PubDevClient _pubDev;
+  final Future<List<PackageVulnerabilities>> Function(List<LockedPackage>)
+      _osvQuery;
 
   /// Runs the full scan pipeline and returns a [ScanResult].
   ///
@@ -116,6 +129,11 @@ class Runner {
           healthResults: const [],
           constraintFindings: const [],
           skippedPackages: skipped,
+          ignoredPackages: config.ignoredPackages,
+          allPackages: [
+            ...lockfile.hostedPackages,
+            ...lockfile.skippedPackages,
+          ],
         ),
         licenseFindings: const [],
         healthFindings: const [],
@@ -129,7 +147,7 @@ class Runner {
       'Scanning ${packages.length} packages against OSV.dev'
       '${totalBatches > 1 ? ' in $totalBatches batches' : ''}...',
     );
-    final cveResults = await queryOsv(packages);
+    final cveResults = await _osvQuery(packages);
     onStatus?.call('CVE scan complete.');
 
     // Health fetch.
@@ -149,19 +167,26 @@ class Runner {
       onStatus?.call('Health fetch complete.');
     }
 
-    final constraintFindings = config.skipConstraintCheck
-        ? <ConstraintFinding>[]
-        : const ConstraintAnalyser().analyse(healthResults);
+    final constraintFindings = (config.skipConstraintCheck
+            ? <ConstraintFinding>[]
+            : const ConstraintAnalyser().analyse(healthResults))
+        .where((f) => !config.ignoredPackages.contains(f.packageName))
+        .toList();
 
     // License check needs health data — skip both together if health is off.
     final licenseFindings = (config.skipLicenseCheck || config.skipHealthCheck)
         ? <LicenseFinding>[]
         : LicenseAnalyser(policy: config.licensePolicy).analyse(healthResults);
+    licenseFindings
+        .removeWhere((f) => config.ignoredPackages.contains(f.packageName));
 
-    final healthFindings = config.skipHealthCheck
-        ? <HealthFinding>[]
-        : HealthAnalyser(abandonedThresholdDays: config.abandonedThresholdDays)
-            .analyse(healthResults);
+    final healthFindings = (config.skipHealthCheck
+            ? <HealthFinding>[]
+            : HealthAnalyser(
+                abandonedThresholdDays: config.abandonedThresholdDays,
+              ).analyse(healthResults))
+        .where((f) => !config.ignoredPackages.contains(f.packageName))
+        .toList();
 
     final report = ScanReport(
       projectName: projectName,
@@ -171,6 +196,9 @@ class Runner {
       healthResults: healthResults,
       constraintFindings: constraintFindings,
       skippedPackages: skipped,
+      ignoredPackages: config.ignoredPackages,
+      allPackages: [...lockfile.hostedPackages, ...lockfile.skippedPackages],
+      dependencyGraph: await _loadDependencyGraph(config.pubspecPath),
     );
 
     return ScanResult(
@@ -178,6 +206,35 @@ class Runner {
       licenseFindings: licenseFindings,
       healthFindings: healthFindings,
     );
+  }
+
+  Future<Map<String, List<String>>> _loadDependencyGraph(
+    String pubspecPath,
+  ) async {
+    try {
+      final result = await Process.run(
+        'dart',
+        ['pub', 'deps', '--json'],
+        workingDirectory: File(pubspecPath).absolute.parent.path,
+      ).timeout(const Duration(seconds: 15));
+      if (result.exitCode != 0) return const {};
+      final json = jsonDecode(result.stdout as String) as Map<String, dynamic>;
+      final packages = json['packages'] as List? ?? const [];
+      return {
+        for (final entry in packages.cast<Map>())
+          if (entry['name'] is String)
+            entry['name'] as String:
+                ((entry['dependencies'] as List?) ?? const [])
+                    .whereType<String>()
+                    .toList(),
+      };
+    } on ProcessException catch (_) {
+      return const {};
+    } on TimeoutException catch (_) {
+      return const {};
+    } on FormatException catch (_) {
+      return const {};
+    }
   }
 
   /// Closes the underlying HTTP client.

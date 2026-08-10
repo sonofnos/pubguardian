@@ -56,6 +56,23 @@ void main() {
       final findings = analyser.analyse(pkgs);
       expect(findings.first.license.risk, LicenseRisk.networkCopyleft);
     });
+
+    test('passes a dual-licensed package with a permissive alternative', () {
+      final pkg = _pkg('dual', 'MIT');
+      final dual = PackageHealth(
+        name: pkg.name,
+        resolvedVersion: pkg.resolvedVersion,
+        latestVersion: pkg.latestVersion,
+        latestPublished: pkg.latestPublished,
+        isDiscontinued: false,
+        replacedBy: null,
+        license: LicenseInfo.fromIds(['MIT', 'GPL-3.0-only']),
+        repositoryUrl: null,
+        constraintRaw: '^1.0.0',
+        isDirect: true,
+      );
+      expect(analyser.analyse([dual]), isEmpty);
+    });
   });
 
   group('LicenseAnalyser — strict policy', () {
@@ -83,8 +100,8 @@ void main() {
       expect(analyser.analyse([_pkg('lgpl', 'LGPL-2.1-only')]), hasLength(1));
     });
 
-    test('flags unknown license', () {
-      expect(analyser.analyse([_pkg('unk', '')]), hasLength(1));
+    test('does not turn unknown license metadata into a violation', () {
+      expect(analyser.analyse([_pkg('unk', '')]), isEmpty);
     });
 
     test('passes Apache-2.0', () {

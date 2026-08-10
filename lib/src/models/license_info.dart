@@ -28,6 +28,7 @@ class LicenseInfo {
     required this.spdxId,
     required this.risk,
     required this.source,
+    this.licenseIds = const [],
   });
 
   /// Canonical SPDX identifier, e.g. `MIT`, `Apache-2.0`, `GPL-3.0-only`.
@@ -38,6 +39,15 @@ class LicenseInfo {
 
   /// Where this license info was obtained.
   final LicenseSource source;
+
+  /// SPDX identifiers offered as alternatives by the metadata source.
+  ///
+  /// An empty list means [spdxId] is the sole identifier, for backwards
+  /// compatibility with callers that construct [LicenseInfo] directly.
+  final List<String> licenseIds;
+
+  /// The SPDX identifiers represented by this record.
+  List<String> get identifiers => licenseIds.isEmpty ? [spdxId] : licenseIds;
 
   /// Strong or network copyleft — conflicts with most closed-source products.
   bool get isProblematic =>
@@ -58,6 +68,34 @@ class LicenseInfo {
     return LicenseInfo(spdxId: id, risk: _classify(id), source: source);
   }
 
+  /// Creates license data from all SPDX identifiers reported for a package.
+  ///
+  /// Metadata sources commonly use multiple IDs to represent alternative
+  /// licensing. Policy checks must therefore consider each possible choice,
+  /// rather than treating the most restrictive identifier as mandatory.
+  factory LicenseInfo.fromIds(
+    Iterable<String> rawIds, {
+    LicenseSource source = LicenseSource.depsDevApi,
+  }) {
+    final ids = rawIds
+        .map(_normalise)
+        .where((id) => id != 'UNKNOWN')
+        .toSet()
+        .toList()
+      ..sort();
+    if (ids.isEmpty) return LicenseInfo.unknown();
+    final risks = ids.map(_classify).toList();
+    final worst = risks.reduce(
+      (a, b) => a.index >= b.index ? a : b,
+    );
+    return LicenseInfo(
+      spdxId: ids.join(' OR '),
+      risk: worst,
+      source: source,
+      licenseIds: ids,
+    );
+  }
+
   /// Returns an unknown-licence placeholder.
   factory LicenseInfo.unknown() => const LicenseInfo(
         spdxId: 'UNKNOWN',
@@ -70,6 +108,7 @@ class LicenseInfo {
         'spdxId': spdxId,
         'risk': risk.name,
         'source': source.name,
+        'identifiers': identifiers,
       };
 
   @override

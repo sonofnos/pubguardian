@@ -3,6 +3,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:http/http.dart' as http;
 
@@ -177,11 +178,61 @@ double? _extractCvssScore(String vector) {
   final plain = double.tryParse(vector);
   if (plain != null) return plain;
 
+  final parsedVector = _cvssV3BaseScore(vector);
+  if (parsedVector != null) return parsedVector;
+
   // Try to pull a trailing decimal from a vector string.
   final match = RegExp(r'(\d+\.\d+)$').firstMatch(vector.trim());
   if (match != null) return double.tryParse(match.group(1)!);
 
   return null;
+}
+
+double? _cvssV3BaseScore(String vector) {
+  if (!vector.startsWith('CVSS:3.0/') && !vector.startsWith('CVSS:3.1/')) {
+    return null;
+  }
+  final metrics = <String, String>{};
+  for (final part in vector.split('/').skip(1)) {
+    final pair = part.split(':');
+    if (pair.length == 2) metrics[pair[0]] = pair[1];
+  }
+  const av = {'N': .85, 'A': .62, 'L': .55, 'P': .2};
+  const ac = {'L': .77, 'H': .44};
+  const ui = {'N': .85, 'R': .62};
+  const cia = {'N': 0.0, 'L': .22, 'H': .56};
+  final scope = metrics['S'];
+  final avValue = av[metrics['AV']];
+  final acValue = ac[metrics['AC']];
+  final uiValue = ui[metrics['UI']];
+  final c = cia[metrics['C']];
+  final i = cia[metrics['I']];
+  final a = cia[metrics['A']];
+  if (scope == null ||
+      avValue == null ||
+      acValue == null ||
+      uiValue == null ||
+      c == null ||
+      i == null ||
+      a == null) {
+    return null;
+  }
+  final pr = scope == 'C'
+      ? {'N': .85, 'L': .68, 'H': .5}[metrics['PR']]
+      : {'N': .85, 'L': .62, 'H': .27}[metrics['PR']];
+  if (pr == null) {
+    return null;
+  }
+  final iss = 1 - (1 - c) * (1 - i) * (1 - a);
+  final impact = scope == 'C'
+      ? 7.52 * (iss - .029) - 3.25 * pow(iss - .02, 15)
+      : 6.42 * iss;
+  if (impact <= 0) return 0;
+  final exploitability = 8.22 * avValue * acValue * pr * uiValue;
+  final score = scope == 'C'
+      ? min(1.08 * (impact + exploitability), 10.0)
+      : min(impact + exploitability, 10.0);
+  return (score * 10).ceil() / 10;
 }
 
 String? _resolveFixedVersion(Map<String, dynamic> v, String packageName) {

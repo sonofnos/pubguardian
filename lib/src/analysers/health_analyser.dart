@@ -17,6 +17,21 @@ class HealthAnalyser {
     final findings = <HealthFinding>[];
 
     for (final pkg in packages) {
+      if (pkg.metadataStatus != PackageMetadataStatus.available) {
+        findings.add(
+          HealthFinding(
+            packageName: pkg.name,
+            version: pkg.resolvedVersion,
+            kind: HealthFindingKind.metadataUnavailable,
+            severity: 'LOW',
+            message: pkg.metadataStatus == PackageMetadataStatus.notFound
+                ? 'Package metadata was not found; freshness and discontinuation could not be checked.'
+                : 'Package metadata was unavailable; freshness and discontinuation could not be checked.',
+            daysSinceLastPublish: null,
+          ),
+        );
+        continue;
+      }
       // Discontinued takes priority — skip the abandoned check for the same pkg.
       if (pkg.isDiscontinued) {
         findings.add(
@@ -36,18 +51,18 @@ class HealthAnalyser {
       }
 
       if (pkg.isAbandoned(thresholdDays: abandonedThresholdDays)) {
-        final years = (pkg.daysSinceLastPublish / 365).toStringAsFixed(1);
+        final days = pkg.daysSinceLastPublish!;
+        final years = (days / 365).toStringAsFixed(1);
         findings.add(
           HealthFinding(
             packageName: pkg.name,
             version: pkg.resolvedVersion,
             kind: HealthFindingKind.abandoned,
             // >730 days is HIGH — SDK compatibility becomes a real risk at that point.
-            severity: pkg.daysSinceLastPublish > 730 ? 'HIGH' : 'MEDIUM',
-            message:
-                'No release in ${pkg.daysSinceLastPublish} days ($years years). '
+            severity: days > 730 ? 'HIGH' : 'MEDIUM',
+            message: 'No release in $days days ($years years). '
                 'Latest on pub.dev: ${pkg.latestVersion}.',
-            daysSinceLastPublish: pkg.daysSinceLastPublish,
+            daysSinceLastPublish: days,
           ),
         );
       }
@@ -86,6 +101,9 @@ enum HealthFindingKind {
 
   /// locked version is at least one major behind latest
   majorVersionBehind,
+
+  /// Freshness metadata could not be retrieved, so no health judgement was made.
+  metadataUnavailable,
 }
 
 /// A single health finding for a package.
@@ -117,7 +135,7 @@ class HealthFinding {
   final String message;
 
   /// Days since the package was last published.
-  final int daysSinceLastPublish;
+  final int? daysSinceLastPublish;
 
   /// Only set for discontinued findings when a successor package is named.
   final String? replacedBy;
@@ -136,7 +154,8 @@ class HealthFinding {
         'kind': kind.name,
         'severity': severity,
         'message': message,
-        'daysSinceLastPublish': daysSinceLastPublish,
+        if (daysSinceLastPublish != null)
+          'daysSinceLastPublish': daysSinceLastPublish,
         if (replacedBy != null) 'replacedBy': replacedBy,
       };
 }

@@ -24,15 +24,13 @@ String formatJson(
     'summary': {
       'totalPackages': report.totalPackages,
       'vulnerablePackages': report.vulnerablePackages.length,
-      'totalVulnerabilities': report.totalVulnerabilities,
+      'totalVulnerabilities': report.reportableVulnerabilities,
       'licenseViolations': licenseFindings.length,
       'healthIssues': healthFindings.length,
       'constraintWarnings': report.constraintFindings.length,
     },
-    'vulnerabilities': report.cveResults
-        .where((r) => r.isVulnerable)
-        .map((r) => r.toJson())
-        .toList(),
+    'vulnerabilities':
+        report.vulnerablePackages.map((r) => r.toJson()).toList(),
     'licenseFindings': licenseFindings.map((f) => f.toJson()).toList(),
     'healthFindings': healthFindings.map((f) => f.toJson()).toList(),
     'constraintFindings':

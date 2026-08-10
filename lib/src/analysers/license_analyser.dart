@@ -40,29 +40,35 @@ class LicenseAnalyser {
     return findings;
   }
 
-  String? _check(LicenseInfo license, LicensePolicy policy) => switch (policy) {
-        LicensePolicy.commercial => switch (license.risk) {
-            LicenseRisk.networkCopyleft =>
-              '${license.spdxId} requires all network-accessible software '
-                  'to be open-sourced under the same license.',
-            LicenseRisk.strongCopyleft =>
-              '${license.spdxId} requires derivative works to also be '
-                  'licensed as ${license.spdxId}.',
-            _ => null,
-          },
-        LicensePolicy.strict => switch (license.risk) {
-            LicenseRisk.networkCopyleft ||
-            LicenseRisk.strongCopyleft =>
-              '${license.spdxId} is copyleft — not permitted under strict policy.',
-            LicenseRisk.weakCopyleft =>
-              '${license.spdxId} is weak copyleft — not permitted under strict policy.',
-            _ => null,
-          },
-        LicensePolicy.permissiveOnly => license.risk != LicenseRisk.permissive
-            ? '${license.spdxId} is not a permissive license '
-                '(only MIT/Apache-2.0/BSD/ISC accepted).'
-            : null,
-      };
+  String? _check(LicenseInfo license, LicensePolicy policy) {
+    final risks = license.identifiers.map(_classifyLicense).toList();
+    // Multiple IDs are treated as alternative offers. One policy-compatible
+    // choice is enough to pass; unknown metadata is reported separately, not
+    // converted into a legal violation.
+    final allowed = risks.any(
+      (risk) => switch (policy) {
+        LicensePolicy.commercial => risk != LicenseRisk.networkCopyleft &&
+            risk != LicenseRisk.strongCopyleft,
+        LicensePolicy.strict => risk != LicenseRisk.networkCopyleft &&
+            risk != LicenseRisk.strongCopyleft &&
+            risk != LicenseRisk.weakCopyleft,
+        LicensePolicy.permissiveOnly => risk == LicenseRisk.permissive,
+      },
+    );
+    if (allowed || risks.every((risk) => risk == LicenseRisk.unknown)) {
+      return null;
+    }
+    return switch (policy) {
+      LicensePolicy.commercial =>
+        '${license.spdxId} includes a strong or network copyleft license.',
+      LicensePolicy.strict =>
+        '${license.spdxId} includes a copyleft license not permitted under strict policy.',
+      LicensePolicy.permissiveOnly =>
+        '${license.spdxId} has no known permissive license option.',
+    };
+  }
+
+  LicenseRisk _classifyLicense(String id) => LicenseInfo.fromString(id).risk;
 }
 
 /// Which licenses to flag as violations.

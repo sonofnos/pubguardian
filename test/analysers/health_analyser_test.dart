@@ -32,6 +32,24 @@ void main() {
       expect(analyser.analyse([_pkg('fresh', daysOld: 100)]), isEmpty);
     });
 
+    test('reports unavailable metadata without calling it abandoned', () {
+      final pkg = PackageHealth(
+        name: 'offline',
+        resolvedVersion: '1.0.0',
+        latestVersion: '1.0.0',
+        isDiscontinued: false,
+        replacedBy: null,
+        license: LicenseInfo.unknown(),
+        repositoryUrl: null,
+        constraintRaw: '^1.0.0',
+        isDirect: true,
+        metadataStatus: PackageMetadataStatus.unavailable,
+      );
+      final finding = analyser.analyse([pkg]).single;
+      expect(finding.kind, HealthFindingKind.metadataUnavailable);
+      expect(finding.severity, 'LOW');
+    });
+
     test('flags package with no release in >365 days', () {
       final findings = analyser.analyse([_pkg('old', daysOld: 400)]);
       expect(findings.first.kind, HealthFindingKind.abandoned);

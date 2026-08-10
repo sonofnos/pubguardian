@@ -65,6 +65,9 @@ pubguardian scan --min-severity high
 - `--exit-zero`: always exit with code 0 (use in non-blocking CI jobs).
 - `--min-severity <level>`: lowest severity that fails the gate
   (`low`, `medium`, `high`, `critical`).
+- `--ignore <id>`: suppress a specific CVE/GHSA ID. Repeatable.
+- `--ignore-package <name>`: suppress all findings for a package
+  (CVEs, health, license, constraints). Repeatable.
 - `--skip-health`, `--skip-license`, `--skip-constraints`: disable specific
   analyzers.
 - `--format text|json|sarif|cyclonedx`: output format.

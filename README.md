@@ -122,6 +122,9 @@ pubguardian scan --license-policy strict
 # Suppress a known false-positive
 pubguardian scan --ignore GHSA-xxxx-yyyy-zzzz
 
+# Whitelist a package entirely (all findings for it are suppressed)
+pubguardian scan --ignore-package webkit_inspection_protocol
+
 # Output SARIF for GitHub Advanced Security
 pubguardian scan --format sarif --output results.sarif
 
@@ -147,6 +150,7 @@ pubguardian scan [options]
     --license-policy    commercial | strict | permissiveOnly
     --abandoned-days    Days without a release before flagging  (default: 365)
 -i, --ignore            Suppress a CVE/GHSA ID. Can be repeated.
+    --ignore-package    Suppress all findings for a package. Can be repeated.
     --skip-health       Skip pub.dev health checks
     --skip-license      Skip license analysis
     --skip-constraints  Skip constraint analysis

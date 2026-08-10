@@ -17,16 +17,24 @@ import '../models/severity.dart';
 /// SARIF 2.1.0 formatter compatible with GitHub Advanced Security and GitLab SAST.
 class SarifFormatter {
   /// [prettyPrint] can be disabled to shave a few KB off large CI artifacts.
+  /// [ignoredPackages] suppresses CVE findings for those package names.
   String format(
     ScanReport report, {
     required String toolVersion,
     required List<LicenseFinding> licenseFindings,
     required List<HealthFinding> healthFindings,
+    Set<String> ignoredPackages = const {},
     bool prettyPrint = true,
   }) {
-    final rules = _buildRules(report, licenseFindings, healthFindings);
-    final results =
-        _buildResults(report, licenseFindings, healthFindings, rules);
+    final rules =
+        _buildRules(report, licenseFindings, healthFindings, ignoredPackages);
+    final results = _buildResults(
+      report,
+      licenseFindings,
+      healthFindings,
+      rules,
+      ignoredPackages,
+    );
 
     final sarif = {
       r'$schema': 'https://json.schemastore.org/sarif-2.1.0.json',
@@ -65,11 +73,13 @@ class SarifFormatter {
     ScanReport report,
     List<LicenseFinding> licenseFindings,
     List<HealthFinding> healthFindings,
+    Set<String> ignoredPackages,
   ) {
     final rules = <String, Map<String, dynamic>>{};
 
     // One rule per unique OSV ID so the Security tab shows advisory details.
     for (final r in report.cveResults) {
+      if (ignoredPackages.contains(r.name)) continue;
       for (final v in r.vulnerabilities) {
         rules[v.id] ??= {
           'id': v.id,
@@ -158,6 +168,18 @@ class SarifFormatter {
       );
     }
 
+    if (healthFindings
+        .any((f) => f.kind == HealthFindingKind.metadataUnavailable)) {
+      rules['HEALTH-METADATA-UNAVAILABLE'] ??= _healthRule(
+        id: 'HEALTH-METADATA-UNAVAILABLE',
+        name: 'health/metadata-unavailable',
+        shortDesc: 'Dependency metadata unavailable',
+        fullDesc:
+            'Freshness and discontinuation metadata could not be verified.',
+        level: 'note',
+      );
+    }
+
     for (final c in report.constraintFindings) {
       final ruleId = 'CONSTR-${c.severity}';
       rules[ruleId] ??= {
@@ -187,11 +209,13 @@ class SarifFormatter {
     List<LicenseFinding> licenseFindings,
     List<HealthFinding> healthFindings,
     Map<String, Map<String, dynamic>> rules,
+    Set<String> ignoredPackages,
   ) {
     final results = <Map<String, dynamic>>[];
     final ruleIds = rules.keys.toList();
 
     for (final r in report.cveResults) {
+      if (ignoredPackages.contains(r.name)) continue;
       for (final v in r.vulnerabilities) {
         results.add({
           'ruleId': v.id,
@@ -237,6 +261,7 @@ class SarifFormatter {
         HealthFindingKind.discontinued => 'HEALTH-DISCONTINUED',
         HealthFindingKind.abandoned => 'HEALTH-ABANDONED',
         HealthFindingKind.majorVersionBehind => 'HEALTH-OUTDATED',
+        HealthFindingKind.metadataUnavailable => 'HEALTH-METADATA-UNAVAILABLE',
       };
       results.add({
         'ruleId': ruleId,
@@ -248,7 +273,8 @@ class SarifFormatter {
           'primaryLocationLineHash': _fp(ruleId, f.packageName),
         },
         'properties': {
-          'daysSinceLastPublish': f.daysSinceLastPublish,
+          if (f.daysSinceLastPublish != null)
+            'daysSinceLastPublish': f.daysSinceLastPublish,
           if (f.replacedBy != null) 'replacedBy': f.replacedBy,
         },
       });

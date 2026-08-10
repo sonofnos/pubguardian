@@ -42,6 +42,43 @@ String _osvResponse(String pkgName) => jsonEncode({
 
 void main() {
   group('queryOsv', () {
+    test('derives HIGH severity from a CVSS v3 vector', () async {
+      final mockClient = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'results': [
+              {
+                'vulns': [
+                  {
+                    'id': 'GHSA-vector',
+                    'severity': [
+                      {
+                        'type': 'CVSS_V3',
+                        'score': 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H',
+                      },
+                    ],
+                    'affected': [],
+                  },
+                ],
+              },
+            ],
+          }),
+          200,
+        ),
+      );
+      final results = await queryOsv(
+        [
+          const LockedPackage(
+            name: 'pkg',
+            version: '1.0.0',
+            source: 'hosted',
+            isDirect: true,
+          ),
+        ],
+        client: mockClient,
+      );
+      expect(results.single.vulnerabilities.single.severity, Severity.critical);
+    });
     test('returns one result per package', () async {
       final packages = [
         const LockedPackage(

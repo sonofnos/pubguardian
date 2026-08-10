@@ -7,6 +7,7 @@ library;
 import 'dart:convert';
 import 'dart:math';
 
+import '../lockfile/lockfile_parser.dart';
 import '../models/package_health.dart';
 import '../models/scan_report.dart';
 
@@ -77,48 +78,72 @@ class CycloneDxFormatter {
       for (final h in report.healthResults) h.name: h,
     };
 
-    return report.cveResults.map((r) {
-      final purl = 'pkg:pub/${r.name}@${r.version}';
-      final health = healthByName[r.name];
+    final packages = report.allPackages.isEmpty
+        ? report.cveResults
+            .map(
+              (r) => LockedPackage(
+                name: r.name,
+                version: r.version,
+                source: 'hosted',
+                isDirect: r.isDirect,
+              ),
+            )
+            .toList()
+        : report.allPackages;
+    return packages.map((pkg) {
+      final purl = pkg.source == 'hosted'
+          ? 'pkg:pub/${pkg.name}@${pkg.version}'
+          : 'pkg:generic/${pkg.name}@${pkg.version}';
+      final health = healthByName[pkg.name];
 
       final component = <String, dynamic>{
         'type': 'library',
         'bom-ref': purl,
-        'name': r.name,
-        'version': r.version,
+        'name': pkg.name,
+        'version': pkg.version,
         'purl': purl,
-        'scope': r.isDirect ? 'required' : 'optional',
+        'scope': 'required',
+        if (pkg.source != 'hosted')
+          'properties': [
+            {'name': 'pubguardian:source', 'value': pkg.source},
+          ],
       };
 
       if (health != null && !health.license.isUnknown) {
         component['licenses'] = [
           {
-            'license': {'id': health.license.spdxId},
+            'license': health.license.identifiers.length == 1
+                ? {'id': health.license.identifiers.single}
+                : {'expression': health.license.identifiers.join(' OR ')},
           },
         ];
       }
 
       final refs = <Map<String, dynamic>>[
-        {'type': 'website', 'url': 'https://pub.dev/packages/${r.name}'},
+        if (pkg.source == 'hosted')
+          {'type': 'website', 'url': 'https://pub.dev/packages/${pkg.name}'},
       ];
       if (health?.repositoryUrl != null) {
         refs.add({'type': 'vcs', 'url': health!.repositoryUrl!});
       }
       refs.add({
         'type': 'distribution',
-        'url': 'https://pub.dev/api/archives/${r.name}-${r.version}.tar.gz',
+        if (pkg.source == 'hosted')
+          'url':
+              'https://pub.dev/api/archives/${pkg.name}-${pkg.version}.tar.gz',
       });
       component['externalReferences'] = refs;
 
       if (health != null) {
         component['properties'] = [
+          ...((component['properties'] as List?) ?? const []),
           {
             'name': 'pubguardian:latestVersion',
             'value': health.latestVersion,
           },
           {
             'name': 'pubguardian:daysSinceLastPublish',
-            'value': '${health.daysSinceLastPublish}',
+            'value': health.daysSinceLastPublish?.toString() ?? 'unknown',
           },
           if (health.isDiscontinued)
             {'name': 'pubguardian:isDiscontinued', 'value': 'true'},
@@ -178,18 +203,34 @@ class CycloneDxFormatter {
 
   List<Map<String, dynamic>> _deps(ScanReport report) {
     final projectRef = '${report.projectName}@${report.projectVersion}';
-    final directDeps = report.cveResults
-        .where((r) => r.isDirect)
-        .map((r) => 'pkg:pub/${r.name}@${r.version}')
-        .toList();
+    final packages = report.allPackages.isEmpty
+        ? report.cveResults
+            .map(
+              (r) => LockedPackage(
+                name: r.name,
+                version: r.version,
+                source: 'hosted',
+                isDirect: r.isDirect,
+              ),
+            )
+            .toList()
+        : report.allPackages;
+    String ref(LockedPackage pkg) => pkg.source == 'hosted'
+        ? 'pkg:pub/${pkg.name}@${pkg.version}'
+        : 'pkg:generic/${pkg.name}@${pkg.version}';
+    final byName = {for (final pkg in packages) pkg.name: pkg};
+    final directDeps = packages.where((r) => r.isDirect).map(ref).toList();
 
     return [
       {'ref': projectRef, 'dependsOn': directDeps},
-      // Each package is a node. Full transitive edges need `dart pub deps --json`.
-      ...report.cveResults.map(
-        (r) => {
-          'ref': 'pkg:pub/${r.name}@${r.version}',
-          'dependsOn': <String>[],
+      ...packages.map(
+        (pkg) => {
+          'ref': ref(pkg),
+          'dependsOn': (report.dependencyGraph[pkg.name] ?? const [])
+              .map((name) => byName[name])
+              .whereType<LockedPackage>()
+              .map(ref)
+              .toList(),
         },
       ),
     ];

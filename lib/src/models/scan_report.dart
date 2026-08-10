@@ -1,5 +1,6 @@
 library;
 
+import '../lockfile/lockfile_parser.dart';
 import 'package_health.dart';
 import 'vulnerability.dart';
 
@@ -14,6 +15,9 @@ class ScanReport {
     required this.healthResults,
     required this.constraintFindings,
     required this.skippedPackages,
+    this.ignoredPackages = const {},
+    this.allPackages = const [],
+    this.dependencyGraph = const {},
   });
 
   /// Project name from pubspec.yaml.
@@ -37,14 +41,38 @@ class ScanReport {
   /// git/path/sdk deps — can't be scanned via OSV.dev.
   final List<String> skippedPackages;
 
+  /// Package names suppressed from findings (see `--ignore-package`).
+  ///
+  /// The SBOM inventory is unaffected — ignored packages still appear as
+  /// components, only their findings are suppressed.
+  final Set<String> ignoredPackages;
+
+  /// Every locked package, including git/path/sdk packages omitted from OSV.
+  final List<LockedPackage> allPackages;
+
+  /// Dependency names by package name, collected from `dart pub deps --json`.
+  final Map<String, List<String>> dependencyGraph;
+
   /// Total number of packages scanned.
   int get totalPackages => cveResults.length;
 
-  /// Packages that have at least one vulnerability.
-  List<PackageVulnerabilities> get vulnerablePackages =>
-      cveResults.where((r) => r.isVulnerable).toList();
+  /// Packages that have at least one vulnerability and are not ignored.
+  List<PackageVulnerabilities> get vulnerablePackages => cveResults
+      .where((r) => r.isVulnerable && !ignoredPackages.contains(r.name))
+      .toList();
 
   /// Sum of all vulnerabilities across all packages.
+  ///
+  /// Includes ignored packages — used by the SBOM which mirrors the full
+  /// dependency tree.
   int get totalVulnerabilities =>
       cveResults.fold(0, (s, r) => s + r.vulnerabilities.length);
+
+  /// Vulnerabilities reported to the user, excluding ignored packages.
+  int get reportableVulnerabilities => cveResults.fold(
+        0,
+        (s, r) =>
+            s +
+            (ignoredPackages.contains(r.name) ? 0 : r.vulnerabilities.length),
+      );
 }

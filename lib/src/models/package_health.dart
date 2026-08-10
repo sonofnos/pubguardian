@@ -2,6 +2,18 @@ library;
 
 import 'license_info.dart';
 
+/// Whether package metadata could be obtained from its remote source.
+enum PackageMetadataStatus {
+  /// Metadata and freshness information were fetched successfully.
+  available,
+
+  /// The package was not found by the metadata service.
+  notFound,
+
+  /// A network or service failure prevented metadata lookup.
+  unavailable,
+}
+
 /// Everything we know about a package from pub.dev and the lockfile.
 class PackageHealth {
   /// Creates a [PackageHealth] record.
@@ -9,13 +21,14 @@ class PackageHealth {
     required this.name,
     required this.resolvedVersion,
     required this.latestVersion,
-    required this.latestPublished,
+    this.latestPublished,
     required this.isDiscontinued,
     required this.replacedBy,
     required this.license,
     required this.repositoryUrl,
     required this.constraintRaw,
     required this.isDirect,
+    this.metadataStatus = PackageMetadataStatus.available,
   });
 
   /// Package name, e.g. `http`.
@@ -28,7 +41,10 @@ class PackageHealth {
   final String latestVersion;
 
   /// When the latest version was published.
-  final DateTime latestPublished;
+  final DateTime? latestPublished;
+
+  /// Whether freshness metadata was successfully retrieved.
+  final PackageMetadataStatus metadataStatus;
 
   /// `true` when pub.dev marks this package as discontinued.
   final bool isDiscontinued;
@@ -51,12 +67,14 @@ class PackageHealth {
   final bool isDirect;
 
   /// Days since [latestPublished] was released.
-  int get daysSinceLastPublish =>
-      DateTime.now().difference(latestPublished).inDays;
+  int? get daysSinceLastPublish => latestPublished == null
+      ? null
+      : DateTime.now().difference(latestPublished!).inDays;
 
   /// `true` when [daysSinceLastPublish] exceeds [thresholdDays].
   bool isAbandoned({int thresholdDays = 365}) =>
-      daysSinceLastPublish > thresholdDays;
+      metadataStatus == PackageMetadataStatus.available &&
+      (daysSinceLastPublish ?? 0) > thresholdDays;
 
   /// `true` when the locked major version is behind the latest major.
   bool get isMajorVersionBehind {
@@ -71,8 +89,11 @@ class PackageHealth {
         'name': name,
         'resolvedVersion': resolvedVersion,
         'latestVersion': latestVersion,
-        'latestPublished': latestPublished.toIso8601String(),
-        'daysSinceLastPublish': daysSinceLastPublish,
+        if (latestPublished != null)
+          'latestPublished': latestPublished!.toIso8601String(),
+        if (daysSinceLastPublish != null)
+          'daysSinceLastPublish': daysSinceLastPublish,
+        'metadataStatus': metadataStatus.name,
         'isDiscontinued': isDiscontinued,
         if (replacedBy != null) 'replacedBy': replacedBy,
         'license': license.toJson(),

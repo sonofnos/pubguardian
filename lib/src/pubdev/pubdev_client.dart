@@ -18,6 +18,7 @@ const _depsDevBase = 'https://api.deps.dev/v3alpha/systems/pub/packages';
 
 const _timeout = Duration(seconds: 20);
 const _maxConcurrent = 8; // fast but polite to both APIs
+const _maxRetries = 3;
 
 /// Fetch [PackageHealth] for each package in [packages].
 ///
@@ -56,13 +57,13 @@ class PubDevClient {
               constraintRaw: constraintMap[pkg.name],
             );
           } on SocketException {
-            return _fallback(pkg, constraintMap[pkg.name]);
+            return _unavailable(pkg, constraintMap[pkg.name]);
           } on TimeoutException {
-            return _fallback(pkg, constraintMap[pkg.name]);
+            return _unavailable(pkg, constraintMap[pkg.name]);
           } on http.ClientException {
-            return _fallback(pkg, constraintMap[pkg.name]);
+            return _unavailable(pkg, constraintMap[pkg.name]);
           } on FormatException {
-            return _fallback(pkg, constraintMap[pkg.name]);
+            return _unavailable(pkg, constraintMap[pkg.name]);
           }
         }),
       );
@@ -79,11 +80,9 @@ class PubDevClient {
     LockedPackage pkg, {
     String? constraintRaw,
   }) async {
-    final response = await _client
-        .get(Uri.parse('$_pubApiBase/${pkg.name}'))
-        .timeout(_timeout);
+    final response = await _getWithRetry(Uri.parse('$_pubApiBase/${pkg.name}'));
 
-    if (response.statusCode == 404) return _fallback(pkg, constraintRaw);
+    if (response.statusCode == 404) return _notFound(pkg, constraintRaw);
     if (response.statusCode != 200) {
       throw http.ClientException(
         'pub.dev ${response.statusCode} for ${pkg.name}',
@@ -119,9 +118,9 @@ class PubDevClient {
 
   Future<LicenseInfo> _fetchLicense(String name, String version) async {
     try {
-      final response = await _client
-          .get(Uri.parse('$_depsDevBase/$name/versions/$version'))
-          .timeout(_timeout);
+      final response = await _getWithRetry(
+        Uri.parse('$_depsDevBase/$name/versions/$version'),
+      );
 
       if (response.statusCode != 200) return LicenseInfo.unknown();
 
@@ -129,20 +128,12 @@ class PubDevClient {
       final ids = (json['licenseIds'] as List?)?.cast<String>() ?? [];
       if (ids.isEmpty) return LicenseInfo.unknown();
 
-      // Multiple licenses listed — take the most restrictive one.
-      // e.g. a dual MIT/GPL package gets classified as GPL.
-      final sorted = ids
-          .map(
-            (id) =>
-                LicenseInfo.fromString(id, source: LicenseSource.depsDevApi),
-          )
-          .toList()
-        ..sort((a, b) => a.risk.index.compareTo(b.risk.index));
-
-      return sorted.last;
+      return LicenseInfo.fromIds(ids, source: LicenseSource.depsDevApi);
     } on SocketException {
       return LicenseInfo.unknown();
     } on TimeoutException {
+      return LicenseInfo.unknown();
+    } on http.ClientException {
       return LicenseInfo.unknown();
     } on FormatException {
       return LicenseInfo.unknown();
@@ -151,22 +142,54 @@ class PubDevClient {
     }
   }
 
-  // Minimal stub used when any fetch fails.
-  // DateTime(2000) is a sentinel value — it's old enough that the package
-  // will appear abandoned, but that's intentional: if we can't verify
-  // freshness we err on the side of caution rather than hiding the issue.
-  PackageHealth _fallback(LockedPackage pkg, String? constraintRaw) =>
+  /// Fetch a response with bounded retries for temporary server/network faults.
+  Future<http.Response> _getWithRetry(Uri uri) async {
+    Object? lastError;
+    for (var attempt = 1; attempt <= _maxRetries; attempt++) {
+      try {
+        final response = await _client.get(uri).timeout(_timeout);
+        if (response.statusCode < 500 || attempt == _maxRetries) {
+          return response;
+        }
+        lastError =
+            http.ClientException('Server returned ${response.statusCode}');
+      } on SocketException catch (error) {
+        lastError = error;
+      } on TimeoutException catch (error) {
+        lastError = error;
+      }
+      await Future<void>.delayed(Duration(seconds: 1 << (attempt - 1)));
+    }
+    throw http.ClientException(
+      'Metadata request failed after $_maxRetries attempts: $lastError',
+    );
+  }
+
+  /// Records an unavailable lookup without inventing freshness data.
+  PackageHealth _unavailable(
+    LockedPackage pkg,
+    String? constraintRaw, {
+    PackageMetadataStatus status = PackageMetadataStatus.unavailable,
+  }) =>
       PackageHealth(
         name: pkg.name,
         resolvedVersion: pkg.version,
         latestVersion: pkg.version,
-        latestPublished: DateTime(2000),
+        latestPublished: null,
         isDiscontinued: false,
         replacedBy: null,
         license: LicenseInfo.unknown(),
         repositoryUrl: null,
         constraintRaw: constraintRaw,
         isDirect: pkg.isDirect,
+        metadataStatus: status,
+      );
+
+  PackageHealth _notFound(LockedPackage pkg, String? constraintRaw) =>
+      _unavailable(
+        pkg,
+        constraintRaw,
+        status: PackageMetadataStatus.notFound,
       );
 
   /// Closes the underlying HTTP client.

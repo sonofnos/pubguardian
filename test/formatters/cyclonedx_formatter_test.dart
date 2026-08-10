@@ -115,7 +115,7 @@ void main() {
       expect(comp['purl'], 'pkg:pub/provider@2.1.0');
     });
 
-    test('direct dep has scope required, transitive has optional', () {
+    test('all locked dependencies have required scope', () {
       final bom = decode(
         fmt.format(
           _report(
@@ -135,7 +135,7 @@ void main() {
         (c) => (c as Map<String, dynamic>)['name'] == 'trans_dep',
       ) as Map<String, dynamic>;
       expect(direct['scope'], 'required');
-      expect(trans['scope'], 'optional');
+      expect(trans['scope'], 'required');
     });
 
     test('includes license when health data available', () {

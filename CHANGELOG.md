@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.10 — 2026-08-03
+
+### Added
+
+- `--ignore-package <name>` — suppress all findings (CVEs, health, license,
+  constraints) for a package. Repeatable. The CycloneDX SBOM still lists the
+  package; only alerts are silenced.
+
+### Fixed
+
+- Metadata outages no longer fabricate abandoned-package findings; scans now
+  report unavailable metadata as a non-blocking health note after retries.
+- Dual-licensed packages are evaluated as alternatives, so a compatible SPDX
+  license option is no longer reported as a policy violation.
+- CVSS 3.0/3.1 vector scores from OSV are classified correctly for CI gates.
+- CycloneDX output includes all locked dependency sources and dependency edges
+  discovered from `dart pub deps --json`.
+
 ## 0.1.9 — 2026-08-02
 
 ### Changed

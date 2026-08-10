@@ -8,7 +8,7 @@ import 'package:pubguardian/pubguardian.dart';
 import 'package:pubguardian/src/formatters/color.dart' as color;
 import 'package:pubguardian/src/formatters/text_formatter.dart' as text;
 
-const _version = '0.1.9';
+const _version = '0.1.10';
 
 Future<void> main(List<String> args) async {
   final globalParser = ArgParser()
@@ -74,6 +74,11 @@ Future<void> main(List<String> args) async {
       abbr: 'i',
       valueHelp: 'ID',
       help: 'CVE/GHSA ID to suppress. Repeatable.',
+    )
+    ..addMultiOption(
+      'ignore-package',
+      valueHelp: 'name',
+      help: 'Package name to suppress all findings for. Repeatable.',
     )
     ..addFlag(
       'skip-health',
@@ -147,6 +152,7 @@ Future<void> _runScan(ArgResults opts, ArgParser parser) async {
     orElse: () => Severity.unknown,
   );
   final ignoredIds = (opts['ignore'] as List<String>).toSet();
+  final ignoredPackages = (opts['ignore-package'] as List<String>).toSet();
   final licensePolicy = switch (opts['license-policy'] as String) {
     'strict' => LicensePolicy.strict,
     'permissiveOnly' => LicensePolicy.permissiveOnly,
@@ -159,6 +165,7 @@ Future<void> _runScan(ArgResults opts, ArgParser parser) async {
     pubspecPath: opts['pubspec'] as String,
     minSeverity: minSeverity,
     ignoredIds: ignoredIds,
+    ignoredPackages: ignoredPackages,
     licensePolicy: licensePolicy,
     abandonedThresholdDays: abandonedDays,
     skipHealthCheck: opts['skip-health'] as bool,
@@ -217,6 +224,7 @@ Future<void> _runScan(ArgResults opts, ArgParser parser) async {
         toolVersion: _version,
         licenseFindings: licenseFindings,
         healthFindings: healthFindings,
+        ignoredPackages: ignoredPackages,
       );
       _write(out, outputPath);
 
@@ -299,6 +307,9 @@ void _topHelp(ArgParser parser) {
       .writeln('  pubguardian scan --format cyclonedx --output sbom.cdx.json');
   stdout.writeln('  pubguardian scan --min-severity high');
   stdout.writeln('  pubguardian scan --skip-health   # CVE-only, no network');
+  stdout.writeln(
+    '  pubguardian scan --ignore-package webkit_inspection_protocol',
+  );
 }
 
 void _scanHelp(ArgParser parser) {

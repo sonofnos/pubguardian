@@ -143,6 +143,7 @@ void _healthSection(List<HealthFinding> findings) {
       HealthFindingKind.discontinued => c.red('✖'),
       HealthFindingKind.abandoned => c.yellow('⚠'),
       HealthFindingKind.majorVersionBehind => c.cyan('ℹ'),
+      HealthFindingKind.metadataUnavailable => c.cyan('ℹ'),
     };
     stdout.writeln();
     stdout.writeln('  $icon ${c.bold(f.packageName)} ${f.version}');
@@ -179,7 +180,7 @@ void _summary(
   stdout.writeln(c.bold('Summary'));
   stdout.writeln(c.dim(_div));
 
-  final total = report.totalVulnerabilities +
+  final total = report.reportableVulnerabilities +
       license.length +
       health.length +
       report.constraintFindings.length;
@@ -194,8 +195,8 @@ void _summary(
     _row('Packages scanned', '${report.totalPackages}', null);
     _row(
       'CVE / advisories',
-      '${report.totalVulnerabilities}',
-      report.totalVulnerabilities > 0 ? c.red : null,
+      '${report.reportableVulnerabilities}',
+      report.reportableVulnerabilities > 0 ? c.red : null,
     );
     _row(
       'License violations',
